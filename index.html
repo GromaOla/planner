@@ -376,7 +376,7 @@ function cliForm(){
     '<label class="l">Що замовляє</label><div class="chips" style="margin:0"><button class="chip'+(d.svc.includes('design')?' on':'')+'" data-act="cliSvc" data-k="design">Дизайн</button><button class="chip'+(d.svc.includes('ai')?' on':'')+'" data-act="cliSvc" data-k="ai">AI-відео</button></div>'+
     '<label class="l">Instagram</label><input class="in" id="cf-ig" value="'+esc(d.ig)+'" placeholder="@нік" autocapitalize="none" autocorrect="off">'+
     '<label class="l">Telegram</label><input class="in" id="cf-tg" value="'+esc(d.tg)+'" placeholder="@нік" autocapitalize="none" autocorrect="off">'+
-    '<label class="l">Останнє замовлення</label><div class="add" style="margin-top:0"><input class="in" id="cf-last" type="date" value="'+esc(d.last)+'"><button class="btn ghost" style="width:auto;font-size:10px;padding:0 14px" data-act="cliToday">Сьогодні</button></div>'+
+    '<label class="l">Останнє замовлення</label><div class="add" style="margin-top:0;flex-wrap:wrap"><input class="in" id="cf-last" style="flex:1 1 100%" type="date" value="'+esc(d.last)+'"><button class="btn ghost" style="width:auto;font-size:10px;padding:0 14px" data-act="cliToday">Сьогодні</button><button class="btn ghost" style="width:auto;font-size:10px;padding:0 14px" data-act="cliNoDate">Очистити</button></div>'+
     '<label class="l">Сума, послуга</label><input class="in" id="cf-sum" value="'+esc(d.sum)+'" placeholder="Наприклад, $300, банер">'+
     '<label class="l">Нотатка</label><textarea class="in" id="cf-note" rows="3" placeholder="Що важливо пам\'ятати">'+esc(d.note)+'</textarea>'+
     '<div class="edrow" style="margin-top:14px"><button class="btn" data-act="cliSave">Зберегти</button><button class="btn ghost" data-act="cliCancel">Скасувати</button>'+(isNew?'':'<button class="btn ghost" data-act="cliDel" style="margin-left:auto">Видалити</button>')+'</div></div>';
@@ -498,6 +498,7 @@ const A={
   cliEdit(el){const c=S.clients[el.dataset.id];if(!c)return;V.cliEdit=el.dataset.id;V.cliDraft={n:c.n||'',svc:(c.svc||[]).slice(),ig:c.ig||'',tg:c.tg||'',last:c.last||'',sum:c.sum||'',note:c.note||''};render();window.scrollTo(0,0)},
   cliCancel(){V.cliEdit=null;V.cliDraft=null;render()},
   cliSvc(el){const d=V.cliDraft,k=el.dataset.k,i=d.svc.indexOf(k);if(i<0)d.svc.push(k);else d.svc.splice(i,1);render()},
+  cliNoDate(){V.cliDraft.last='';render()},
   cliToday(){V.cliDraft.last=todayISO();render()},
   cliSave(){
     const d=V.cliDraft;if(!d.n.trim()){const e=document.getElementById('cf-n');if(e)e.focus();return}
@@ -549,6 +550,7 @@ document.addEventListener('click',e=>{
   const el=e.target.closest('[data-act]');if(!el)return;
   const f=A[el.dataset.act];if(f)f(el);
 });
+document.addEventListener('change',e=>{const id=e.target.id||'';if(id.startsWith('cf-')&&V.cliDraft)V.cliDraft[id.slice(3)]=e.target.value});
 document.addEventListener('input',e=>{
   const id=e.target.id||'';
   if(id==='cli-q'){V.cliQ=e.target.value;const l=document.getElementById('cli-list');if(l)l.innerHTML=cliItems();return}
