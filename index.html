@@ -60,7 +60,7 @@ input,textarea{font:inherit;color:var(--ink)}
 .nav .t .w b{display:block;font-weight:400;color:var(--lime)}
 .nav .t .mo{font:500 24px/1 'Benzin';letter-spacing:.06em;color:var(--cream)}
 .nav .t .yr{font:400 24px/1 'Benzin';letter-spacing:.06em;color:var(--lime)}
-.nb{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.07);border:1px solid var(--line);color:var(--cream);font-size:18px;flex:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.nb{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.07);border:1px solid var(--line);color:var(--cream);font-size:18px;flex:none}
 .nb:active{background:var(--lime);color:#000}
 /* chips + paints */
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
@@ -71,18 +71,20 @@ input,textarea{font:inherit;color:var(--ink)}
 .cell.p-gym,.p-gym{background:#8d9396;color:#000}
 .cell.p-sale,.p-sale{background:#C4FE08;color:#000}
 .cell.p-warm,.p-warm{background:linear-gradient(135deg,#8a0c0f,#5d0709);color:#fff}
-.cell.p-event,.p-event{background:rgba(40,45,47,.9);box-shadow:inset 0 0 0 2px #E7E6E0;color:#E7E6E0}
+.cell.p-content,.p-content{background:#E7E6E0;color:#000}
+.cell.p-event,.p-event{background:rgba(40,45,47,.95);color:#E7E6E0}
+.sw.p-event{border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--lime)}
+.cell.ev .n{width:25px;height:25px;border-radius:50%;background:#000;box-shadow:inset 0 0 0 2px var(--lime);display:grid;place-items:center;margin:-2px 0 0 -2px;color:var(--lime);text-shadow:none;font-size:12px}
 .chip.on[class*=p-]{box-shadow:none}
-.chip.on.p-event{box-shadow:inset 0 0 0 2px #E7E6E0}
+.chip.on.p-event{box-shadow:inset 0 0 0 2px var(--lime)}
 .chip .sw{box-shadow:none}
 .chip.on .sw{box-shadow:inset 0 0 0 1.5px currentColor;background:transparent}
-.chip:not(.on) .sw.p-event{box-shadow:inset 0 0 0 1.5px #E7E6E0}
 .seg{display:flex;gap:6px;margin:12px 0 8px}
 /* month */
 .dow,.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
 .dow div{text-align:center;font:400 9px/1 'Benzin';letter-spacing:.1em;text-transform:uppercase;color:var(--mute);padding:6px 0}
-.cell{min-height:60px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:7px 6px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;overflow:hidden;color:var(--cream)}
-.cell.empty{background:transparent;border-color:transparent;backdrop-filter:none}
+.cell{min-height:60px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);padding:7px 6px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;overflow:hidden;color:var(--cream)}
+.cell.empty{background:transparent;border-color:transparent}
 .cell[class*=p-],.cell.multi{border-color:transparent}
 .cell .n{font:500 13px/1 'Benzin'}
 .cell.today{outline:2px solid var(--lime);outline-offset:2px}
@@ -92,7 +94,6 @@ input,textarea{font:inherit;color:var(--ink)}
 .cell .cnt.all{opacity:1;font-weight:600}
 .legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin:18px 2px 0;font:400 9px/1 'Benzin';letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
-.legend .sw.p-event{box-shadow:inset 0 0 0 1.5px #E7E6E0}
 /* fields */
 textarea,.in{width:100%;border:0;box-shadow:inset 0 0 0 1px var(--line);background:rgba(0,0,0,.45);border-radius:14px;padding:12px 14px;font:400 16px/1.3 'Benzin';outline:none}
 textarea:focus,.in:focus{box-shadow:inset 0 0 0 1.5px var(--lime)}
@@ -163,8 +164,8 @@ ul{list-style:none;margin:0;padding:0}
 (function(){
 'use strict';
 const NICK='@groma_ola';
-const MARKS=[['off','Вихідний'],['gym','Тренування'],['sale','Продаж'],['warm','Прогрів'],['event','Подія / поїздка']];
-const REP={off:'#FF8A1F',gym:'#8d9396',sale:'#C4FE08',warm:'#75090B',event:'#5f666a'};
+const MARKS=[['off','Вихідний'],['gym','Тренування'],['sale','Продаж'],['warm','Прогрів'],['content','Контент'],['event','Подія / поїздка']];
+const REP={off:'#FF8A1F',gym:'#8d9396',sale:'#C4FE08',warm:'#75090B',event:'#5f666a',content:'#E7E6E0'};
 const KNOWN=MARKS.map(m=>m[0]);
 const GROUPS=[['work','Робочі'],['content','Контент'],['personal','Особисті'],['cur','Поточні й глобальні']];
 const MONTHS=['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
@@ -218,11 +219,13 @@ function weekKeys(date){
   return n;
 }
 function cellPaint(marks){
-  const ms=marks.filter(k=>KNOWN.includes(k));
-  if(!ms.length)return{c:'',s:''};
-  if(ms.length===1)return{c:' p-'+ms[0],s:''};
+  const all=marks.filter(k=>KNOWN.includes(k));
+  const ev=all.includes('event'),ms=all.filter(k=>k!=='event');
+  const evc=ev?' ev':'';
+  if(!ms.length)return{c:(ev?' p-event':'')+evc,s:''};
+  if(ms.length===1)return{c:' p-'+ms[0]+evc,s:''};
   const n=ms.length;
-  return{c:' multi',s:'background:linear-gradient(135deg,'+ms.map((k,i)=>REP[k]+' '+(i*100/n)+'% '+((i+1)*100/n)+'%').join(',')+')'};
+  return{c:' multi'+evc,s:'background:linear-gradient(to bottom,'+ms.map((k,i)=>REP[k]+' '+(i*100/n)+'% '+((i+1)*100/n)+'%').join(',')+')'};
 }
 function stk(id,hgt){return '<img class="stk" src="stickers/'+id+'.png" style="height:'+hgt+'px" alt="">'}
 function title(main,scr,st){return '<div class="ttl">'+(st?'<img class="hero" src="stickers/'+st+'.png" alt="">':'')+'<h1>'+main+'</h1><div class="nick">'+NICK+'</div><span class="scr">'+scr+'</span></div>'}
@@ -367,19 +370,18 @@ const A={
   tg(el){mutDay(target(),d=>{const t=d.tasks.find(x=>x.id===el.dataset.id);if(t)t.done=!t.done})},
   key(el){mutDay(target(),d=>{const t=d.tasks.find(x=>x.id===el.dataset.id);if(t)t.key=!t.key})},
   del(el){mutDay(target(),d=>{d.tasks=d.tasks.filter(x=>x.id!==el.dataset.id)})},
-  addT(){const e0=$('#addTask');const t=e0?e0.value.trim():'';if(!t)return;e0.value='';mutDay(target(),d=>{d.tasks.push({id:uid(),t:t,done:false,key:false})});const e=$('#addTask');if(e)e.focus()},
+  addT(){const e0=$('#addTask');const t=e0?e0.value.trim():'';if(!t)return;e0.value='';e0.blur();mutDay(target(),d=>{d.tasks.push({id:uid(),t:t,done:false,key:false})})},
   tmr(el){V.timerEnd=Date.now()+Number(el.dataset.min)*60000;V.timerDone=false;render()},
   tmrStop(){V.timerEnd=0;render()},
   hungG(el){V.hungG=el.dataset.g;render()},
   hungF(el){V.hungF=el.dataset.g;render()},
   mode(el){V.mode[el.dataset.s]=el.dataset.m;render()},
   addI(el){
-    const s=el.dataset.s,e0=document.getElementById('add-'+s),t=e0?e0.value.trim():'';if(!t)return;e0.value='';
+    const s=el.dataset.s,e0=document.getElementById('add-'+s),t=e0?e0.value.trim():'';if(!t)return;e0.value='';e0.blur();
     const kind=(V.mode[s]||'chk')==='txt'?'txt':'chk';const id=uid();
     if(s==='note')mutDay(target(),d=>{(d.notes=d.notes||[]).push({id:id,t:t,done:false,kind:kind})});
     else if(s==='hung'){S.hung[id]={t:t,g:V.hungG,ts:Date.now(),kind:kind,done:false};persistHung(id);render()}
     else if(s==='goal'){S.goals[id]={t:t,m:ymKey(),ts:Date.now(),kind:kind,done:false};persistGoal(id);render()}
-    const e=document.getElementById('add-'+s);if(e&&kind==='chk')e.focus();
   },
   tgI(el){
     const s=el.dataset.s,id=el.dataset.id;
