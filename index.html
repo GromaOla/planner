@@ -94,7 +94,7 @@ input,textarea{font:inherit;color:var(--ink)}
 /* month */
 .dow,.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
 .dow div{text-align:center;font:400 9px/1 'Benzin';letter-spacing:.1em;text-transform:uppercase;color:var(--mute);padding:6px 0}
-.cell{min-height:60px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);padding:7px 6px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;overflow:hidden;color:var(--cream)}
+.cell{min-height:60px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);padding:7px 6px;text-align:left;display:flex;flex-direction:column;justify-content:flex-start;gap:6px;align-items:flex-start;overflow:hidden;color:var(--cream);min-height:64px}
 .cell.empty{background:transparent;border-color:transparent}
 .cell[class*=p-],.cell.multi{border-color:transparent}
 .cell .n{font:500 13px/1 'Benzin'}
@@ -102,6 +102,7 @@ input,textarea{font:inherit;color:var(--ink)}
 .cell.today:not([class*=p-]):not(.multi) .n{color:var(--lime)}
 .cell.multi{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8)}
 .cell .cnt{font:500 10px/1 'Benzin';opacity:.8}
+.cell .cnt:empty{display:none}
 .cell .cnt.all{opacity:1;font-weight:600}
 .legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin:18px 2px 0;font:400 9px/1 'Benzin';letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
