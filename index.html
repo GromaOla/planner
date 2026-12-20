@@ -475,7 +475,7 @@ function applySnap(snap){
 })();
 
 render();
-try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}
+try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))(function(){var had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(had&&!window.__rl){window.__rl=1;location.reload()}})})();navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}
 })();
 </script>
 </body>
