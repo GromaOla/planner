@@ -214,7 +214,7 @@ try{const x=JSON.parse(localStorage.getItem(LS)||'null');if(x&&x.days)S=Object.a
 if(!S.goals)S.goals={};if(!S.clients)S.clients={};
 const now=new Date();
 const V={tab:'today',date:todayISO(),y:now.getFullYear(),m:now.getMonth(),sheet:null,hungG:'work',hungF:'all',moving:null,mode:{},
-  sync:'local',timerEnd:0,timerDone:false,edit:null,editFocus:false,cliF:'all',cliQ:'',cliEdit:null,cliDraft:null,restore:false};
+  sync:'local',timerEnd:0,timerDone:false,edit:null,editFocus:false,cliF:'all',cliQ:'',cliEdit:null,cliDraft:null,restore:false,imp:false};
 const ymKey=()=>V.y+'-'+pad(V.m+1);
 
 try{const h=window.claude&&window.claude.hot;if(h&&h.snapshot)h.snapshot(()=>({tab:V.tab,date:V.date,y:V.y,m:V.m}));
@@ -391,6 +391,8 @@ function viewClients(){
   h+='<input class="in" id="cli-q" value="'+esc(V.cliQ)+'" placeholder="Пошук за іменем чи ніком" autocapitalize="none" autocorrect="off">';
   h+='<div class="wk" style="margin-top:10px">Усього '+all.length+' · топ '+n2+' · постійних рідше '+n1+'</div>';
   h+='<ul class="cli" id="cli-list">'+cliItems()+'</ul>';
+  h+='<div class="card" style="margin-top:18px"><div class="cap">Імпорт клієнтів</div><p class="wk" style="margin:6px 0 12px">Вставиш список із сторінки вибору клієнтів, і вони з\'являться тут. Хто вже є в базі, того не дублюю</p><button class="btn ghost" data-act="impOpen">Вставити список</button>'+
+    (V.imp?'<textarea class="in rest" id="imp-in" placeholder="Встав скопійований список" autocapitalize="none" autocorrect="off" style="margin-top:12px"></textarea><div class="edrow"><button class="btn" data-act="impDo">Додати клієнтів</button><button class="btn ghost" data-act="impCancel">Скасувати</button></div>':'')+'<div class="wk" id="imp-msg" style="margin-top:10px"></div></div>';
   h+='<div class="card" style="margin-top:18px"><div class="cap">Копія даних</div><p class="wk" style="margin:6px 0 12px">Усі записи лежать лише в пам\'яті цього телефона. Збережи копію в Нотатки чи надішли собі, щоб нічого не втратити</p>'+
     '<div class="edrow" style="margin-top:0"><button class="btn" data-act="backup">Зберегти копію</button><button class="btn ghost" data-act="restoreOpen">Відновити</button></div>'+
     (V.restore?'<label class="l">Встав сюди копію</label><textarea class="in rest" id="rest-in" placeholder="Встав текст копії" autocapitalize="none" autocorrect="off"></textarea><div class="edrow"><button class="btn" data-act="restoreDo">Відновити з копії</button><button class="btn ghost" data-act="restoreCancel">Скасувати</button></div>':'')+'<div class="wk" id="bk-msg" style="margin-top:10px"></div></div>';
@@ -444,7 +446,7 @@ function tickTimer(){
 const val=id=>{const e=document.getElementById(id);return e?e.value.trim():''};
 const target=()=>V.sheet||V.date;
 const A={
-  tab(el){V.cliEdit=null;V.cliDraft=null;V.restore=false;V.edit=null;V.tab=el.dataset.v;V.sheet=null;V.moving=null;render();window.scrollTo(0,0)},
+  tab(el){V.cliEdit=null;V.cliDraft=null;V.restore=false;V.imp=false;V.edit=null;V.tab=el.dataset.v;V.sheet=null;V.moving=null;render();window.scrollTo(0,0)},
   dprev(){V.edit=null;const d=parse(V.date);V.date=iso(new Date(d.getFullYear(),d.getMonth(),d.getDate()-1));render()},
   dnext(){V.edit=null;const d=parse(V.date);V.date=iso(new Date(d.getFullYear(),d.getMonth(),d.getDate()+1));render()},
   dtoday(){V.edit=null;V.date=todayISO();render()},
@@ -512,6 +514,19 @@ const A={
     if(navigator.share){navigator.share({title:'Копія планера',text:txt}).then(ok,()=>{}).catch(()=>{})}
     else if(navigator.clipboard)navigator.clipboard.writeText(txt).then(ok,()=>{if(m)m.textContent='Не вдалося скопіювати'});
     else if(m)m.textContent='Цей браузер не дозволяє копіювати'
+  },
+  impOpen(){V.imp=true;render()},
+  impCancel(){V.imp=false;render()},
+  impDo(){
+    const e=document.getElementById('imp-in'),m=document.getElementById('imp-msg');let a;
+    try{a=JSON.parse((e&&e.value||'').trim())}catch(err){if(m)m.textContent='Це не схоже на список клієнтів';return}
+    if(!Array.isArray(a)){if(m)m.textContent='Це не схоже на список клієнтів';return}
+    const have=new Set(Object.values(S.clients).map(c=>(c.n||'').trim().toLowerCase()));let add=0,skip=0;
+    a.forEach(x=>{const n=String(x&&x.n||'').trim();if(!n)return;if(have.has(n.toLowerCase())){skip++;return}
+      have.add(n.toLowerCase());const id=uid();
+      S.clients[id]={n:n,svc:Array.isArray(x.svc)?x.svc.filter(k=>k==='design'||k==='ai'):[],ig:'',tg:'',last:'',sum:'',note:String(x.note||''),lvl:x.lvl===1||x.lvl===2?x.lvl:0,ts:Date.now()};
+      persistClient(id);add++});
+    V.imp=false;render();const m2=document.getElementById('imp-msg');if(m2)m2.textContent='Додано '+add+(skip?', вже були: '+skip:'')
   },
   restoreOpen(){V.restore=true;render()},
   restoreCancel(){V.restore=false;render()},
